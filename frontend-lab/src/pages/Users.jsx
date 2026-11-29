@@ -10,21 +10,36 @@ export default function Users() {
   );
 
   return (
-    <section>
-      <h1>Users List</h1>
+    <section className="space-y-6">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold text-fg">Users List</h1>
+
+        <p className="text-muted">
+          Browse and search for users in Frontend Lab.
+        </p>
+      </div>
 
       <input
         type="text"
         placeholder="Search users..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
+        className="w-full rounded-card border border-line bg-surface px-4 py-3 text-fg placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:max-w-md"
       />
 
-      {filteredUsers.map((user) => (
-        <UserCard key={user.id} user={user} />
-      ))}
-
-      {filteredUsers.length === 0 && <p>No users found.</p>}
+      {filteredUsers.length > 0 ? (
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredUsers.map((user) => (
+            <li key={user.id}>
+              <UserCard user={user} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-card border border-line bg-surface p-6 text-center text-muted">
+          No users found.
+        </p>
+      )}
     </section>
   );
 }
