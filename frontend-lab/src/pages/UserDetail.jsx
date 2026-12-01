@@ -1,9 +1,44 @@
-import { Link, useLoaderData } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+
+import { useUser } from "../hooks/useUsers.js";
 import { Card } from "../components/ui/Card.jsx";
 import { Button } from "../components/ui/Button.jsx";
 
 export default function UserDetail() {
-  const user = useLoaderData();
+  const { id } = useParams();
+
+  const {
+    data: user,
+    isPending,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useUser(id);
+
+  // Loading state
+  if (isPending) {
+    return (
+      <p role="status" className="text-center text-muted">
+        Loading user details...
+      </p>
+    );
+  }
+
+  // Error state
+  if (isError) {
+    return (
+      <section role="alert" className="mx-auto max-w-2xl space-y-4">
+        <p className="text-fg">Failed to load user: {error.message}</p>
+
+        <Button onClick={() => refetch()}>Retry</Button>
+
+        <Button as={Link} to="/users" variant="ghost">
+          Back to Users
+        </Button>
+      </section>
+    );
+  }
 
   return (
     <section className="mx-auto max-w-2xl space-y-6">
@@ -16,6 +51,10 @@ export default function UserDetail() {
         <p className="mt-2 text-muted">
           View the information associated with this user.
         </p>
+
+        {isFetching && (
+          <p className="mt-2 text-sm text-muted">Refreshing user details...</p>
+        )}
       </div>
 
       {/* Profile Card */}

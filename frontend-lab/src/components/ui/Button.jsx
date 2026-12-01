@@ -1,7 +1,7 @@
 const variants = {
-  primary: "bg-primary text-primary-contrast hover:opacity-90",
+  primary: "bg-primary text-primary-contrast hover:opacity-90 cursor-pointer",
 
-  ghost: "border border-line text-fg hover:bg-surface",
+  ghost: "border border-line text-fg hover:bg-surface cursor-pointer",
 };
 
 export function Button({
