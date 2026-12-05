@@ -1,23 +1,35 @@
-import { StrictMode } from "react";
+/* eslint-disable react-refresh/only-export-components */
+import { StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
+
 import "./index.css";
 
 import Layout from "./components/Layout.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
-import Home from "./pages/Home.jsx";
-import Users from "./pages/Users.jsx";
-import UserDetail from "./pages/UserDetail.jsx";
-import Login from "./pages/Login.jsx";
-import Profile from "./pages/Profile.jsx";
-import NotFound from "./pages/NotFound.jsx";
-
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+
+// Lazy-loaded pages
+const Home = lazy(() => import("./pages/Home.jsx"));
+const Users = lazy(() => import("./pages/Users.jsx"));
+const UserDetail = lazy(() => import("./pages/UserDetail.jsx"));
+const Login = lazy(() => import("./pages/Login.jsx"));
+const Profile = lazy(() => import("./pages/Profile.jsx"));
+const NotFound = lazy(() => import("./pages/NotFound.jsx"));
+
+// Loading fallback
+function PageSpinner() {
+  return (
+    <p role="status" className="p-8 text-muted">
+      Loading page...
+    </p>
+  );
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -28,6 +40,7 @@ const queryClient = new QueryClient({
   },
 });
 
+// Application routes
 const router = createBrowserRouter([
   {
     path: "/",
@@ -71,7 +84,9 @@ createRoot(document.getElementById("root")).render(
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <AuthProvider>
-          <RouterProvider router={router} />
+          <Suspense fallback={<PageSpinner />}>
+            <RouterProvider router={router} />
+          </Suspense>
         </AuthProvider>
       </ThemeProvider>
 
