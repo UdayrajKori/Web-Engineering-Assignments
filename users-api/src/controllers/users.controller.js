@@ -11,7 +11,9 @@ export class UsersController {
   };
 
   getById = async (req, res) => {
-    res.json({ data: await this.usersService.getById(req.params.id) });
+    res.json({
+      data: await this.usersService.getById(req.params.id),
+    });
   };
 
   create = async (req, res) => {
@@ -20,7 +22,16 @@ export class UsersController {
   };
 
   update = async (req, res) => {
-    res.json({ data: await this.usersService.update(req.params.id, req.body) });
+    res.json({
+      data: await this.usersService.update(req.params.id, req.body),
+    });
+  };
+
+  // Admin only: PATCH /users/:id/role
+  changeRole = async (req, res) => {
+    res.json({
+      data: await this.usersService.changeRole(req.params.id, req.body.role),
+    });
   };
 
   remove = async (req, res) => {

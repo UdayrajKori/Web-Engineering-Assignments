@@ -1,29 +1,62 @@
 import { Router } from "express";
+import { requirePermission, requireRole } from "../middleware/authorize.js";
 import { validateBody } from "../middleware/validate-body.js";
 import { validateIdParam } from "../middleware/validate-id.js";
+import { changeRoleSchema } from "../validators/auth.schema.js";
 import {
   createUserSchema,
   updateUserSchema,
 } from "../validators/user.schema.js";
 
-export function createUsersRouter(controller) {
+export function createUsersRouter(usersControllerOrOptions, options = {}) {
+  const isOptions = usersControllerOrOptions?.usersController !== undefined;
+
+  const c = isOptions
+    ? usersControllerOrOptions.usersController
+    : usersControllerOrOptions;
+
+  const authenticate = isOptions
+    ? usersControllerOrOptions.authenticate
+    : options.authenticate;
+
   const router = Router();
 
-  // Validate every route containing :id.
+  const auth = authenticate ? [authenticate] : [];
+  const adminOnly = authenticate ? [requireRole("admin")] : [];
+  const readPermission = authenticate ? [requirePermission("users:read")] : [];
+  const updatePermission = authenticate
+    ? [requirePermission("users:update")]
+    : [];
+  const deletePermission = authenticate
+    ? [requirePermission("users:delete")]
+    : [];
+
+  if (authenticate) {
+    router.use(authenticate);
+  }
   router.param("id", validateIdParam);
 
-  router.get("/", controller.list);
-  router.get("/:id", controller.getById);
+  router.get("/", ...adminOnly, c.list);
 
-  router.post("/", validateBody(createUserSchema), controller.create);
+  router.post("/", ...adminOnly, validateBody(createUserSchema), c.create);
+
+  router.get("/:id", ...readPermission, c.getById);
 
   router.patch(
     "/:id",
+    ...updatePermission,
     validateBody(updateUserSchema, { partial: true }),
-    controller.update,
+    c.update,
   );
 
-  router.delete("/:id", controller.remove);
+  router.patch(
+    "/:id/role",
+    ...adminOnly,
+    validateBody(changeRoleSchema),
+    c.changeRole,
+  );
+
+  router.delete("/:id", ...deletePermission, c.remove);
 
   return router;
 }

@@ -1,3 +1,4 @@
+import cookieParser from "cookie-parser";
 import express from "express";
 import { config } from "./config/env.js";
 import { errorHandler } from "./middleware/error-handler.js";
@@ -5,28 +6,23 @@ import { notFoundHandler } from "./middleware/not-found.js";
 import { requestId } from "./middleware/request-id.js";
 import { requestLogger } from "./middleware/request-logger.js";
 import { requireJson } from "./middleware/require-json.js";
+import { createAuthRouter } from "./routes/auth.routes.js";
 import { createUsersRouter } from "./routes/users.routes.js";
 
-// Receives dependencies from the container.
-// Does NOT create dependencies or call listen().
-export function createApp({ usersController }) {
+export function createApp(container) {
   const app = express();
 
   app.disable("x-powered-by");
   app.set("trust proxy", "loopback");
 
-  // 1. Application-level middleware
+  // App-level middleware
   app.use(requestId);
-
-  if (!config.isTest) {
-    app.use(requestLogger);
-  }
-
-  // Must be before routes and JSON parsing.
+  if (!config.isTest) app.use(requestLogger);
   app.use(requireJson);
   app.use(express.json({ limit: config.bodyLimit }));
+  app.use(cookieParser());
 
-  // 2. Routes
+  // Routes
   app.get("/health", (req, res) => {
     res.json({
       status: "ok",
@@ -34,9 +30,10 @@ export function createApp({ usersController }) {
     });
   });
 
-  app.use("/api/v1/users", createUsersRouter(usersController));
+  app.use("/api/v1/auth", createAuthRouter(container));
+  app.use("/api/v1/users", createUsersRouter(container));
 
-  // 3. Fallbacks (must be last)
+  // Fallbacks
   app.use(notFoundHandler);
   app.use(errorHandler);
 
