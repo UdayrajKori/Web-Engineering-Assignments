@@ -15,6 +15,7 @@ const withDefaults = (profile) => ({
   dateOfBirth: profile.dateOfBirth ?? null,
   address: profile.address ?? null,
   githubId: profile.githubId ?? null,
+  avatar: profile.avatar ?? null,
 });
 
 export const toPublicUser = ({ passwordHash, ...user }) => user;
@@ -110,6 +111,11 @@ export class UsersService {
   async changeRole(id, role) {
     await this.getById(id);
     return toPublicUser(await this.users.update(id, { role }));
+  }
+
+  async setAvatar(id, avatar) {
+    await this.getById(id);
+    return toPublicUser(await this.users.update(id, { avatar }));
   }
 
   async findOrCreateFromGithub({ githubId, email, name, login }) {

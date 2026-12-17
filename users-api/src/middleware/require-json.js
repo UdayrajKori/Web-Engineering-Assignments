@@ -2,26 +2,26 @@ import { HttpError } from "../utils/http-error.js";
 
 const METHODS_WITH_BODY = new Set(["POST", "PUT", "PATCH"]);
 
+const ALLOWED_BODY_TYPES = ["application/json", "multipart/form-data"];
+
+const hasBody = (req) =>
+  req.get("transfer-encoding") !== undefined ||
+  Number(req.get("content-length") ?? 0) > 0;
+
 export function requireJson(req, res, next) {
-  if (!METHODS_WITH_BODY.has(req.method)) {
-    return next();
+  if (
+    METHODS_WITH_BODY.has(req.method) &&
+    hasBody(req) &&
+    !req.is(ALLOWED_BODY_TYPES)
+  ) {
+    return next(
+      new HttpError(
+        415,
+        "Unsupported Media Type",
+        "Content-Type must be application/json (or multipart/form-data for uploads)",
+      ),
+    );
   }
 
-  const contentLength = req.get("content-length");
-  const transferEncoding = req.get("transfer-encoding");
-
-  const hasBody =
-    transferEncoding !== undefined || Number(contentLength ?? 0) > 0;
-
-  if (!hasBody || req.is("application/json")) {
-    return next();
-  }
-
-  return next(
-    new HttpError(
-      415,
-      "Unsupported Media Type",
-      "Content-Type must be application/json",
-    ),
-  );
+  next();
 }
