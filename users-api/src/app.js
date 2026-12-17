@@ -30,6 +30,20 @@ export function createApp(container) {
     });
   });
 
+  // Serve uploaded files from local storage.
+  if (container.uploads.driver === "local") {
+    app.use(
+      "/uploads",
+      express.static(container.uploads.localDir, {
+        index: false,
+        dotfiles: "deny",
+        immutable: true,
+        maxAge: "365d",
+        setHeaders: (res) => res.set("X-Content-Type-Options", "nosniff"),
+      }),
+    );
+  }
+
   app.use("/api/v1/auth", createAuthRouter(container));
   app.use("/api/v1/users", createUsersRouter(container));
 
